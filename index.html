@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>제64회 진해 군항제</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:linear-gradient(160deg,#fff0f5 0%,#fce4ec 45%,#ffd6e7 100%);min-height:100vh;font-family:'Noto Sans KR',sans-serif;overflow-x:hidden}
+@keyframes fall{
+  0%  {transform:translateY(-40px) rotate(0deg) translateX(0);opacity:.9}
+  50% {transform:translateY(48vh) rotate(200deg) translateX(30px);opacity:.6}
+  100%{transform:translateY(108vh) rotate(380deg) translateX(-15px);opacity:0}
+}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.fade1{animation:up .7s cubic-bezier(.22,1,.36,1) both}
+.fade2{animation:up .7s cubic-bezier(.22,1,.36,1) .12s both}
+.fade3{animation:up .7s cubic-bezier(.22,1,.36,1) .22s both}
+.fade4{animation:up .7s cubic-bezier(.22,1,.36,1) .32s both}
+.fade5{animation:up .7s cubic-bezier(.22,1,.36,1) .42s both}
+.pulsing{animation:pulse 2.6s ease infinite}
+.pc:hover{transform:translateY(-2px)!important;box-shadow:0 10px 26px rgba(173,20,87,.2)!important}
+.ti:hover{transform:translateY(-3px)!important;box-shadow:0 6px 18px rgba(173,20,87,.15)!important}
+.link-btn:hover{background:rgba(255,255,255,.32)!important}
+.tel-btn:hover{opacity:.82}
+button{font-family:'Noto Sans KR',sans-serif;cursor:pointer;border:none}
+a{text-decoration:none;color:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+const PETALS=Array.from({length:22},(_,i)=>({
+  id:i,
+  left:`${(i*4.7+2)%96}%`,
+  delay:`${(i*0.65)%9}s`,
+  dur:`${8+(i%5)}s`,
+  size:`${13+(i%9)}px`
+}));
+
+const PROGRAMS=[
+  {icon:"🎵",name:"체리블라썸 뮤직 페스티벌",date:"04.03(금) 17:00 ~ 04.05(일) 21:00",place:"진해공설운동장",          desc:"트롯 · K-POP · 밴드 음악", color:"#e91e8c",url:"https://www.jgfestival.or.kr/bbs/board.php?bo_table=pro2&wr_id=15"},
+  {icon:"🍺",name:"군항 빌리지",               date:"03.27(금) ~ 04.05(일)",             place:"중원로터리 ~ 창범슈퍼",     desc:"전국 유명 맛집 & 맥주",    color:"#8e24aa",url:"https://www.jgfestival.or.kr/bbs/board.php?bo_table=pro1&wr_id=48"},
+  {icon:"🛍️",name:"군항 브랜드 페어",          date:"03.27(금) ~ 04.05(일)",             place:"중원로터리 ~ 미진이지비아APT",desc:"생활·잡화·농수산물 장터",  color:"#0288d1",url:"https://www.jgfestival.or.kr/bbs/board.php?bo_table=pro1&wr_id=47"},
+  {icon:"🌙",name:"군항 나이트 페스타",          date:"03.30(월) ~ 04.05(일) 19:00~21:00",place:"중원로터리",              desc:"진해의 밤을 열기로!",       color:"#37474f",url:"https://www.jgfestival.or.kr/bbs/board.php?bo_table=pro2&wr_id=16"},
+  {icon:"⚓",name:"군부대 개방행사",            date:"03.28(토) ~ 04.05(일)",             place:"해군사관학교 · 진해기지사령부",desc:"군복·장비·무기체계 체험", color:"#2e7d32",url:"https://www.jgfestival.or.kr/bbs/board.php?bo_table=pro1&wr_id=45"}
+];
+
+const TOURS=[
+  {icon:"🌸",label:"벚꽃투어", url:"https://www.jgfestival.or.kr/sub/tour.php"},
+  {icon:"🚌",label:"교통안내", url:"https://www.jgfestival.or.kr/sub/map.php"},
+  {icon:"🏨",label:"숙박안내", url:"https://changwon.go.kr/tour/index.do?page.pageNo=1&menuCode=001_004005001000&search.searchCategory=TH"},
+  {icon:"🍽️",label:"식당안내",url:"https://changwon.go.kr/tour/index.do?menuCode=001_004004002000&search.searchKeyword=&page.pageNo=1&search.searchCategory=CGR"},
+  {icon:"🎖️",label:"부대개방",url:"https://www.jgfestival.or.kr/sub/info3.php#tab3"},
+  {icon:"🗺️",label:"창원관광",url:"https://changwon.go.kr/tour/index.do?menuCode=001_001002000000"}
+];
+
+// ✅ 하단 바로가기 3개 — 페이스북 URL 정확히 수정
+const LINKS=[
+  {icon:"🌐",label:"홈페이지",  url:"https://www.jgfestival.or.kr"},
+  {icon:"📷",label:"인스타그램",url:"https://www.instagram.com/jgfestival"},
+  {icon:"📘",label:"페이스북",  url:"https://www.facebook.com/jgfestival"}
+];
+
+function getDday(){
+  const diff=Math.ceil((new Date("2026-03-27")-new Date())/86400000);
+  if(diff>0) return `D-${diff}`;
+  if(diff===0) return "D-DAY 🎉";
+  return "진행중 🌸";
+}
+
+function App(){
+  const [show,setShow]=useState(false);
+  useEffect(()=>{setTimeout(()=>setShow(true),80);},[]);
+
+  return(
+    <div style={{
+      background:"linear-gradient(160deg,#fff0f5 0%,#fce4ec 45%,#ffd6e7 100%)",
+      minHeight:"100vh",
+      position:"relative",
+      overflow:"hidden",
+      paddingBottom:48
+    }}>
+
+      {/* 벚꽃 — 화면 안에서만 */}
+      <div style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:0,overflow:"hidden"}}>
+        {PETALS.map(p=>(
+          <div key={p.id} style={{
+            position:"absolute",left:p.left,top:-30,
+            fontSize:p.size,
+            animation:`fall ${p.dur} ${p.delay} linear infinite`
+          }}>🌸</div>
+        ))}
+      </div>
+
+      <div style={{maxWidth:430,margin:"0 auto",padding:"18px 14px",position:"relative",zIndex:1}}>
+
+        {/* ── 히어로 ── */}
+        {show&&<div className="fade1" style={{
+          background:"linear-gradient(145deg,#ad1457 0%,#e91e8c 55%,#ff6f91 100%)",
+          borderRadius:28,padding:"28px 22px 26px",color:"#fff",
+          textAlign:"center",marginBottom:14,
+          boxShadow:"0 14px 44px rgba(173,20,87,.38)",
+          position:"relative",overflow:"hidden"
+        }}>
+          <div style={{position:"absolute",top:"-30%",right:"-10%",width:180,height:180,background:"rgba(255,255,255,.08)",borderRadius:"50%"}}/>
+          <div style={{position:"absolute",bottom:"-28%",left:"-8%",width:150,height:150,background:"rgba(255,255,255,.06)",borderRadius:"50%"}}/>
+          <div style={{position:"relative",zIndex:1}}>
+            <div style={{display:"inline-block",background:"rgba(255,255,255,.20)",border:"1px solid rgba(255,255,255,.38)",borderRadius:20,padding:"3px 14px",fontSize:11,letterSpacing:1.5,marginBottom:12}}>
+              🌸 CHERRY BLOSSOM FESTIVAL
+            </div>
+            <div style={{fontFamily:"'Nanum Myeongjo',serif",fontSize:30,fontWeight:800,lineHeight:1.25,marginBottom:8,textShadow:"0 2px 10px rgba(0,0,0,.15)"}}>
+              제64회<br/>진해 군항제
+            </div>
+            <div style={{fontSize:13,opacity:.88,fontWeight:300}}>봄의 시작 · 벚꽃의 도시 진해</div>
+            <div style={{marginTop:16,background:"rgba(255,255,255,.15)",borderRadius:12,padding:"10px 16px",backdropFilter:"blur(4px)"}}>
+              <div style={{fontSize:11,opacity:.78,marginBottom:3}}>개최까지</div>
+              <div style={{fontFamily:"'Nanum Myeongjo',serif",fontSize:26,fontWeight:800,color:"#fff"}}>{getDday()}</div>
+            </div>
+          </div>
+        </div>}
+
+        {/* ── 기본 정보 ── */}
+        {show&&<div className="fade2" style={{background:"#fff",borderRadius:20,padding:"4px 16px",marginBottom:12,boxShadow:"0 4px 18px rgba(173,20,87,.10)"}}>
+
+          {/* 기간 */}
+          <div style={{display:"flex",alignItems:"flex-start",gap:12,padding:"12px 0",borderBottom:"1px solid #fce4ec"}}>
+            <div style={{fontSize:21,minWidth:30,textAlign:"center"}}>📅</div>
+            <div>
+              <div style={{fontSize:10,color:"#c2185b",fontWeight:700,letterSpacing:1,marginBottom:3}}>기간</div>
+              <div style={{fontSize:13.5,color:"#333",fontWeight:500,lineHeight:1.6}}>
+                2026. 03. 27(금) ~ 04. 05(일)<br/>
+                <span style={{color:"#c2185b",fontWeight:700}}>10일간</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 장소 */}
+          <div style={{display:"flex",alignItems:"flex-start",gap:12,padding:"12px 0",borderBottom:"1px solid #fce4ec"}}>
+            <div style={{fontSize:21,minWidth:30,textAlign:"center"}}>📍</div>
+            <div>
+              <div style={{fontSize:10,color:"#c2185b",fontWeight:700,letterSpacing:1,marginBottom:3}}>장소</div>
+              <div style={{fontSize:13.5,color:"#333",fontWeight:500,lineHeight:1.6}}>창원시 진해구 중원로터리 및 진해루 등 일원</div>
+            </div>
+          </div>
+
+          {/* ✅ 전화번호 — 복사+전화 동시 지원 */}
+          <div style={{display:"flex",alignItems:"flex-start",gap:12,padding:"12px 0"}}>
+            <div style={{fontSize:21,minWidth:30,textAlign:"center"}}>📞</div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:10,color:"#c2185b",fontWeight:700,letterSpacing:1,marginBottom:8}}>문의 — 번호를 탭하세요!</div>
+              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                {[
+                  {label:"대표번호", num:"055-546-4310", tel:"tel:0555464310"},
+                  {label:"부대번호", num:"055-542-8222", tel:"tel:0555428222"}
+                ].map((t,i)=>(
+                  <div key={i} style={{
+                    display:"flex",alignItems:"center",justifyContent:"space-between",
+                    background:"linear-gradient(135deg,#fce4ec,#fff0f5)",
+                    borderRadius:12,padding:"10px 14px",
+                    border:"1px solid #f8bbd9",gap:8
+                  }}>
+                    <div>
+                      <div style={{fontSize:10,color:"#888",marginBottom:2}}>{t.label}</div>
+                      <div style={{fontSize:15,color:"#c2185b",fontWeight:700,letterSpacing:.5}}>{t.num}</div>
+                    </div>
+                    <div style={{display:"flex",gap:6,flexShrink:0}}>
+                      {/* 전화걸기 버튼 */}
+                      <a href={t.tel} style={{
+                        background:"#e91e8c",color:"#fff",
+                        borderRadius:10,padding:"7px 10px",
+                        fontSize:11,fontWeight:700,
+                        textDecoration:"none",display:"flex",alignItems:"center"
+                      }}>📲 전화</a>
+                      {/* 번호복사 버튼 */}
+                      <button
+                        onClick={()=>{
+                          navigator.clipboard.writeText(t.num).then(()=>{
+                            alert(t.num+"\n번호가 복사되었습니다!");
+                          }).catch(()=>{
+                            alert("복사할 번호: "+t.num);
+                          });
+                        }}
+                        style={{
+                          background:"#fff",color:"#c2185b",
+                          border:"1px solid #f8bbd9",
+                          borderRadius:10,padding:"7px 10px",
+                          fontSize:11,fontWeight:700,cursor:"pointer"
+                        }}>📋 복사</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+        </div>}
+
+        {/* ── 셔틀버스 배너 ── */}
+        {show&&<div
+          className="fade3 pulsing"
+          onClick={()=>window.open("https://shuttle.kakaomobility.com/shuttles?slideIndex=0&categoryId=52","_blank")}
+          style={{
+            background:"linear-gradient(135deg,#e65100,#ff9800)",
+            borderRadius:16,padding:"13px 16px",color:"#fff",
+            display:"flex",alignItems:"center",gap:12,marginBottom:14,
+            boxShadow:"0 4px 16px rgba(230,81,0,.30)",cursor:"pointer"
+          }}>
+          <span style={{fontSize:28}}>🚌</span>
+          <div>
+            <div style={{fontSize:14,fontWeight:700}}>공식 셔틀버스 운행 안내</div>
+            <div style={{fontSize:11,opacity:.85,marginTop:2}}>카카오모빌리티 예약 · 탭하여 바로가기</div>
+          </div>
+          <span style={{marginLeft:"auto",fontSize:18}}>→</span>
+        </div>}
+
+        {/* ── 🎪 주요 프로그램 (항상 노출) ── */}
+        {show&&<div className="fade3">
+          <div style={{
+            display:"flex",alignItems:"center",gap:8,
+            margin:"4px 0 10px",
+            fontFamily:"'Nanum Myeongjo',serif",
+            fontSize:16,fontWeight:800,color:"#880e4f"
+          }}>
+            🎪 주요 프로그램
+            <div style={{flex:1,height:1,background:"linear-gradient(90deg,#f06292,transparent)"}}/>
+          </div>
+          {PROGRAMS.map((p,i)=>(
+            <div key={i} className="pc"
+              onClick={()=>window.open(p.url,"_blank")}
+              style={{
+                background:"#fff",borderRadius:16,padding:"14px 16px",marginBottom:10,
+                boxShadow:"0 3px 14px rgba(173,20,87,.09)",
+                borderLeft:`4px solid ${p.color}`,cursor:"pointer",
+                transition:"transform .2s,box-shadow .2s",
+                display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8
+              }}>
+              <div style={{flex:1}}>
+                <div style={{fontSize:14.5,fontWeight:700,color:"#222",marginBottom:5}}>{p.icon} {p.name}</div>
+                <div style={{fontSize:12,color:"#888",lineHeight:1.7}}>
+                  <span style={{color:"#c2185b",fontWeight:600}}>📅 {p.date}</span><br/>
+                  📍 {p.place}<br/>{p.desc}
+                </div>
+              </div>
+              <span style={{fontSize:16,color:"#ddd",marginTop:2,flexShrink:0}}>→</span>
+            </div>
+          ))}
+        </div>}
+
+        {/* ── 🗺️ 관광안내 (항상 노출) ── */}
+        {show&&<div className="fade4">
+          <div style={{
+            display:"flex",alignItems:"center",gap:8,
+            margin:"6px 0 10px",
+            fontFamily:"'Nanum Myeongjo',serif",
+            fontSize:16,fontWeight:800,color:"#880e4f"
+          }}>
+            🗺️ 관광안내
+            <div style={{flex:1,height:1,background:"linear-gradient(90deg,#f06292,transparent)"}}/>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:14}}>
+            {TOURS.map((t,i)=>(
+              <div key={i} className="ti"
+                onClick={()=>window.open(t.url,"_blank")}
+                style={{
+                  background:"#fff",borderRadius:14,padding:"16px 6px",textAlign:"center",
+                  boxShadow:"0 3px 12px rgba(173,20,87,.09)",
+                  cursor:"pointer",transition:"transform .2s,box-shadow .2s"
+                }}>
+                <div style={{fontSize:26,marginBottom:6}}>{t.icon}</div>
+                <div style={{fontSize:11.5,color:"#444",fontWeight:600,marginBottom:4}}>{t.label}</div>
+                <div style={{fontSize:10,color:"#e91e8c",fontWeight:600}}>바로가기 →</div>
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* ── 하단 연락처 + 바로가기 ── */}
+        {show&&<div className="fade5" style={{
+          background:"linear-gradient(135deg,#880e4f,#c2185b)",
+          borderRadius:20,padding:"22px 18px",color:"#fff",
+          textAlign:"center",marginTop:6,
+          boxShadow:"0 8px 28px rgba(136,14,79,.28)"
+        }}>
+          <div style={{fontSize:12,opacity:.75,marginBottom:4}}>주최</div>
+          <div style={{fontSize:14.5,fontWeight:700,marginBottom:10}}>사단법인 이충무공선양군항제위원회</div>
+          <div style={{fontSize:12,opacity:.78,lineHeight:1.9,marginBottom:16}}>
+            창원시 진해구 백구로 41-1 (광화동)<br/>
+            📧 syh4310@hanmail.net
+          </div>
+
+          {/* ✅ 홈페이지 / 인스타그램 / 페이스북 바로가기 — window.open으로 확실하게 */}
+          <div style={{display:"flex",gap:8}}>
+            {LINKS.map((btn,i)=>(
+              <div key={i} className="link-btn"
+                onClick={()=>window.open(btn.url,"_blank")}
+                style={{
+                  flex:1,
+                  background:"rgba(255,255,255,.18)",
+                  border:"1px solid rgba(255,255,255,.35)",
+                  borderRadius:12,padding:"12px 4px",
+                  display:"flex",flexDirection:"column",alignItems:"center",gap:5,
+                  color:"#fff",cursor:"pointer",
+                  backdropFilter:"blur(4px)",
+                  transition:"background .2s"
+                }}>
+                <span style={{fontSize:22}}>{btn.icon}</span>
+                <span style={{fontSize:10.5,fontWeight:700}}>{btn.label}</span>
+              </div>
+            ))}
+          </div>
+
+        </div>}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
